@@ -63,10 +63,10 @@ Movie-Recommendation-System/
 ## 📸 Screenshots
 
 ### 🏠 Home Page
+<img width="1920" height="1020" alt="Screenshot 2026-02-14 140454" src="https://github.com/user-attachments/assets/523c8e12-1777-4a5b-ab6a-a76eca05c442" />
 
 
 ### 🔎 Movie Search & Recommendations
+<img width="1920" height="1020" alt="Screenshot 2026-02-14 141301" src="https://github.com/user-attachments/assets/878f0681-76f3-444c-a42e-8ca62c6669a5" />
 
-
-### 🤝 Collaborative Filtering Output
 
