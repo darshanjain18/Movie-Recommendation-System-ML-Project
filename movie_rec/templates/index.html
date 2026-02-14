@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Movie Recommendation </title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+    /* Final Color Grading & Cinematic Background */
+    :root {
+        --color-primary: #FF416C; /* Bright Pink/Red Accent */
+        --color-secondary: #FF4B2B; /* Deep Orange Accent */
+        --color-dark-main: #14141C; /* Dark Charcoal/Black */
+        --color-dark-shade: #0A0A10; /* Near Black */
+        --color-text-light: #F0F0F5; /* Off White */
+        --color-text-fade: #A0A0B0; /* Light Gray */
+        --shadow-glow: 0 0 18px rgba(255, 65, 108, 1); /* Sharper, more intense glow */
+        --transition-speed: 0.3s;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        color: var(--color-text-light);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        text-align: center;
+        
+        /* 1. Base Background Image (Ensure 'cinematic_heroes.jpg' is in the same folder) */
+         background: url("/static/BgM.png") no-repeat center center fixed;
+         background-size: cover; 
+        
+        /* 2. Background Settings for Best Visuals */
+        background-size: cover; 
+        background-position: center center; 
+        background-attachment: fixed; 
+        
+        /* SHARPNESS & BRIGHTNESS: Reduced black overlay to 40% opacity */
+        background-color: rgba(0, 0, 0, 0.4); 
+        background-blend-mode: overlay; 
+    }
+
+    .container {
+        /* MAIN DIALOGUE BOX: Transparent background but retains structure */
+        /* Opacity set to 0.6 (60% opaque) to clearly reveal the background image */
+        background-color: rgba(10, 10, 16, 0.6); 
+        
+        padding: 40px;
+        border-radius: 20px;
+        /* Enhanced shadow to create a strong separation layer from the bright background */
+        box-shadow: var(--shadow-glow); 
+        width: 90%;
+        max-width: 800px;
+        transform: translateY(0);
+        transition: transform 0.5s ease-out;
+        z-index: 10; 
+        
+        /* FROSTED GLASS EFFECT: Blurs the image *behind* the box, dramatically improving readability */
+        backdrop-filter: blur(8px); /* Increased blur for better readability */
+        border: 1px solid rgba(255, 255, 255, 0.2); /* Defined border for structure */
+    }
+    
+    .header h1 {
+        /* High contrast text with glow */
+        background: linear-gradient(45deg, var(--color-primary), var(--color-secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 0 0 8px rgba(255, 65, 108, 0.7); /* Stronger glow for text */
+    }
+
+    .header p {
+        color: var(--color-text-light); 
+        margin-bottom: 30px;
+        text-shadow: 1px 1px 3px #000; /* Dark shadow to ensure readability on bright areas */
+    }
+
+    /* Input & Button Styling (Ensured for maximum usability/contrast) */
+    .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 40px;
+    }
+
+    #movieInput {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid var(--color-primary);
+        border-radius: 10px;
+        /* Input must be dark and distinct for good UX */
+        background-color: rgba(0, 0, 0, 0.85); 
+        color: var(--color-text-light);
+        font-size: 1.1em;
+        transition: all var(--transition-speed);
+    }
+
+    #movieInput:focus {
+        outline: none;
+        border-color: var(--color-secondary);
+        box-shadow: var(--shadow-glow);
+    }
+
+    #submitBtn {
+        padding: 15px 30px;
+        background-image: linear-gradient(45deg, var(--color-primary), var(--color-secondary));
+        color: var(--color-text-light);
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--transition-speed);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 5px 20px rgba(255, 65, 108, 0.6); 
+    }
+
+    #submitBtn:hover {
+        opacity: 0.9;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(255, 65, 108, 1);
+    }
+
+    #submitBtn:disabled {
+        background-image: linear-gradient(45deg, #333, #555);
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+
+    /* Results Area Styling */
+    .results-container {
+        text-align: left;
+        margin-top: 30px;
+        padding: 20px;
+        /* Same semi-transparent background as the container */
+        background-color: rgba(20, 20, 28, 0.6); 
+        border-radius: 15px;
+        border-left: 5px solid var(--color-secondary);
+        min-height: 200px;
+        display: none; 
+        flex-direction: column;
+        gap: 10px;
+        backdrop-filter: blur(5px); /* Less blur than the container for sharp text lines */
+    }
+
+    .results-container.visible {
+        display: flex;
+    }
+
+    .results-container h2 {
+        color: var(--color-primary);
+        font-size: 1.8em;
+        border-bottom: 2px solid rgba(255, 75, 43, 0.3);
+        padding-bottom: 10px;
+        margin-top: 0;
+        font-weight: 600;
+        text-shadow: 1px 1px 2px #000;
+    }
+
+    #suggestionList {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    #suggestionList li {
+        padding: 10px 0;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+        color: var(--color-text-light);
+        font-weight: 300;
+        font-size: 1.05em;
+        text-shadow: 1px 1px 1px #000;
+    }
+
+    #suggestionList li:last-child {
+        border-bottom: none;
+    }
+
+    #message {
+        color: var(--color-text-light);
+        font-style: italic;
+        padding: 20px;
+        text-shadow: 1px 1px 2px #000;
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>The Movie Recommender</h1>
+            <p>Enter your favorite movie below.</p>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="movieInput" placeholder="E.g., Avatar, The Dark Knight, Iron Man">
+            <button id="submitBtn">Give Suggestions</button>
+        </div>
+
+        <div id="results" class="results-container">
+            <h2>✨ Top 10 Recommendations</h2>
+            <p id="inputDisplay">Suggestions for: <span style="color:var(--color-secondary); font-weight:600;"></span></p>
+            <ul id="suggestionList">
+                </ul>
+        </div>
+        
+        <p id="message"></p>
+    </div>
+
+    <script>
+        // ==========================================================
+        // !!! IMPORTANT: PASTE YOUR LIVE NGROK URL HERE !!!
+        // ==========================================================
+        const NGROK_URL = "https://nonsensitively-inventoriable-lamont.ngrok-free.dev";
+        // Example: "https://a1b2-3c4d-5e6f-7g8h.ngrok-free.app"
+        // Ensure you remove the trailing slash if you copy it (e.g. '/recommend' already has the slash)
+        // ==========================================================
+
+        document.getElementById('submitBtn').addEventListener('click', fetchRecommendations);
+
+        const movieInput = document.getElementById('movieInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const resultsDiv = document.getElementById('results');
+        const suggestionList = document.getElementById('suggestionList');
+        const message = document.getElementById('message');
+        const inputDisplay = document.getElementById('inputDisplay').querySelector('span');
+
+        async function fetchRecommendations() {
+            const movieName = movieInput.value.trim();
+            if (!movieName) {
+                message.textContent = "Please enter a movie name to get suggestions.";
+                resultsDiv.classList.remove('visible');
+                return;
+            }
+
+            const apiEndpoint = `${NGROK_URL}/recommend`;
+            
+            // UI Feedback
+            submitBtn.textContent = "Suggesting...";
+            submitBtn.disabled = true;
+            message.textContent = "";
+            resultsDiv.classList.remove('visible');
+            suggestionList.innerHTML = '';
+
+
+            try {
+                const response = await fetch(apiEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ movie_name: movieName })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'success') {
+                    // Success case
+                    inputDisplay.textContent = data.input_movie;
+                    data.suggestions.forEach((title, index) => {
+                        const listItem = document.createElement('li');
+                        listItem.textContent = `${index + 1}. ${title}`;
+                        suggestionList.appendChild(listItem);
+                    });
+                    
+                    resultsDiv.classList.add('visible');
+                    message.textContent = `✅ Successfully found ${data.suggestions.length} suggestions based on "${data.input_movie}".`;
+
+                } else {
+                    // Error case (e.g., movie not found, backend down)
+                    resultsDiv.classList.remove('visible');
+                    const errorMsg = data.error || "Could not connect to the recommendation server or the movie was not found.";
+                    message.textContent = `❌ Error: ${errorMsg}`;
+                }
+
+            } catch (error) {
+                // Network error case
+                resultsDiv.classList.remove('visible');
+                console.error('Fetch error:', error);
+                message.textContent = `🚨 Connection Error: Ensure your Colab cell is running and you pasted the correct NGROK URL. (${error.message})`;
+            } finally {
+                // Reset UI
+                submitBtn.textContent = "Give Suggestion";
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
